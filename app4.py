@@ -24,6 +24,7 @@ def load_model():
                 "Place wildlife_model.keras beside app4.py, or set "
                 "WILDTRACK_MODEL_FILE_ID to the Google Drive ID of the matching model."
             )
+        MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
         downloaded = gdown.download(
             f"https://drive.google.com/uc?id={MODEL_FILE_ID}", str(MODEL_PATH), quiet=False
         )
@@ -44,7 +45,10 @@ def get_class_names(output_count: int) -> list[str]:
         ):
             raise ValueError(f"{labels_path} must contain a JSON list of class-name strings.")
     else:
-        names = [f"Class {index + 1}" for index in range(output_count)]
+        raise FileNotFoundError(
+            f"Class labels file not found: {labels_path}. Supply the class_names.json "
+            "created by the training notebook, or set WILDTRACK_CLASS_NAMES."
+        )
     if len(names) != output_count:
         raise ValueError(
             f"Found {len(names)} labels, but the model returns {output_count} classes. "
@@ -58,13 +62,19 @@ def preprocess_image(image: Image.Image) -> np.ndarray:
     return np.expand_dims(np.asarray(image, dtype=np.float32) / 255.0, axis=0)
 
 
-def predict(image_array: np.ndarray, model):
-    probabilities = np.asarray(model.predict(image_array, verbose=0))[0]
-    if probabilities.ndim != 1 or probabilities.size == 0 or not np.all(np.isfinite(probabilities)):
-        raise ValueError("The model returned invalid prediction values.")
-    labels = get_class_names(probabilities.size)
+def predict(image_array: np.ndarray, model, labels: list[str]):
+    output = np.asarray(model.predict(image_array, verbose=0))
+    if output.ndim != 2 or output.shape[0] != 1 or output.shape[1] != len(labels):
+        raise ValueError("The model returned an unexpected prediction shape.")
+    probabilities = output[0]
+    if (
+        not np.all(np.isfinite(probabilities))
+        or np.any(probabilities < 0)
+        or not np.isclose(float(np.sum(probabilities)), 1.0, atol=1e-3)
+    ):
+        raise ValueError("The model must return valid softmax probabilities.")
     best_index = int(np.argmax(probabilities))
-    return labels, probabilities, best_index
+    return probabilities, best_index
 
 
 st.title("🐾 WildTrack AI")
@@ -90,8 +100,19 @@ except Exception as error:
     st.info("Train the model using wildlife.ipynb and place its output files beside app4.py.")
     st.stop()
 
-if not isinstance(model.output_shape, tuple) or not isinstance(model.output_shape[-1], int):
-    st.error("The loaded model does not expose a valid classification output.")
+if (
+    not isinstance(model.output_shape, tuple)
+    or len(model.output_shape) != 2
+    or not isinstance(model.output_shape[-1], int)
+):
+    st.error("The loaded model does not expose a single-output classification layer.")
+    st.stop()
+
+try:
+    class_names = get_class_names(model.output_shape[-1])
+except (FileNotFoundError, ValueError, json.JSONDecodeError) as error:
+    st.error(f"Unable to load the model's class labels: {error}")
+    st.info("Use the class_names.json generated in the same training run as this model.")
     st.stop()
 
 left, right = st.columns([1.15, 0.85], gap="large")
@@ -103,9 +124,11 @@ with left:
             st.image(preview, caption="Uploaded footprint", use_container_width=True)
             if st.button("Analyze footprint", type="primary", use_container_width=True):
                 with st.spinner("Analyzing image..."):
-                    labels, probabilities, best_index = predict(preprocess_image(preview), model)
+                    probabilities, best_index = predict(
+                        preprocess_image(preview), model, class_names
+                    )
                     result = {
-                        "label": labels[best_index],
+                        "label": class_names[best_index],
                         "confidence": float(probabilities[best_index]) * 100,
                         "filename": uploaded_file.name,
                     }
@@ -137,7 +160,10 @@ col_b.metric(
     f'{np.mean([item["confidence"] for item in history]):.1f}%' if history else "—",
 )
 if history:
-    st.bar_chart({item["filename"]: item["confidence"] for item in history})
+    st.bar_chart({
+        f"{index + 1}. {item['filename']}": item["confidence"]
+        for index, item in enumerate(history)
+    })
     if st.button("Clear session history"):
         st.session_state.prediction_history = []
         st.session_state.pop("latest_prediction", None)

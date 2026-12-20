@@ -8,7 +8,8 @@
 **An educational computer-vision prototype for classifying wildlife footprint images.**
 
 <p>
-  <img src="https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white" alt="Python 3.10">\n  <img src="https://github.com/ShashankV2k3/WildTrack-AI/actions/workflows/ci.yml/badge.svg?branch=main" alt="GitHub Actions">
+  <img src="https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white" alt="Python 3.10">
+  <img src="https://github.com/ShashankV2k3/WildTrack-AI/actions/workflows/ci.yml/badge.svg?branch=main" alt="GitHub Actions">
   <img src="https://img.shields.io/badge/TensorFlow-Keras-FF6F00?logo=tensorflow&logoColor=white" alt="TensorFlow Keras">
   <img src="https://img.shields.io/badge/Interface-Streamlit-FF4B4B?logo=streamlit&logoColor=white" alt="Streamlit">
   <img src="https://img.shields.io/badge/Database-Not%20required-64748b" alt="No database required">
@@ -74,7 +75,7 @@ flowchart LR
 ## 📁 Project structure
 
 ```text
-capstone2/
+WildTrack-AI/
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
@@ -103,8 +104,8 @@ Keep the model and its `class_names.json` from the **same training run**. The ap
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/ShashankV2k3/capstone2.git
-cd capstone2
+git clone https://github.com/ShashankV2k3/WildTrack-AI.git
+cd WildTrack-AI
 ```
 
 ### 2. Create a virtual environment

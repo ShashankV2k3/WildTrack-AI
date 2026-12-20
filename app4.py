@@ -78,7 +78,7 @@ if (
 
 try:
     class_names = get_class_names(model.output_shape[-1])
-except (FileNotFoundError, ValueError, json.JSONDecodeError) as error:
+except (FileNotFoundError, ValueError) as error:
     st.error(f"Unable to load the model's class labels: {error}")
     st.info("Use the class_names.json generated in the same training run as this model.")
     st.stop()

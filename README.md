@@ -1,93 +1,99 @@
 # WildTrack AI 🐾
-### Wildlife Footprint Classification
+### Wildlife Footprint Classification — Educational Prototype
 
-WildTrack AI is an educational computer-vision project that uses a trained TensorFlow/Keras CNN to classify wildlife footprint images through a Streamlit web application.
+WildTrack AI is a computer-vision project that explores wildlife footprint image classification using a TensorFlow/Keras convolutional neural network and a Streamlit interface.
 
-> **Important:** This is a prototype, not a wildlife-identification authority. Model predictions and confidence scores are not proof of species identity.
+> **Responsible-use note:** This is an educational prototype, not a wildlife-identification authority. A model prediction or confidence score is not proof of species identity. Always seek expert verification for real-world decisions.
 
-## Current features
+## Features
 
 - Upload JPG, JPEG, PNG, or WEBP footprint images.
-- Normalize images to RGB, resize to 128 × 128, and scale pixel values to [0, 1].
-- Load the trained Keras model once per Streamlit session using resource caching.
-- Display the predicted class and model confidence.
-- Show session-level prediction analytics.
-- Run locally or in Docker.
+- Apply EXIF orientation correction, RGB conversion, resizing to 128 × 128, and pixel normalization.
+- Load the trained Keras model once per Streamlit session.
+- Display the predicted output class and model confidence.
+- Review session-level prediction analytics.
+- Run locally or with Docker.
 
-## Project structure
+## Tech stack
+
+- Python
+- TensorFlow / Keras
+- Streamlit
+- NumPy and Pillow
+- gdown for downloading the model file
+- Docker
+
+## Repository structure
 
 ```text
-capstone2/
+WildTrack-AI/
 ├── app4.py
-├── requirements.txt
-├── Dockerfile
-├── runtime.txt
 ├── wildlife.ipynb
+├── wildlife_footprints.csv
+├── requirements.txt
+├── packages.txt
+├── runtime.txt
+├── Dockerfile
 └── README.md
 ```
 
-The trained model is downloaded at runtime from Google Drive by default; it is not committed to this repository.
-
-## Requirements
-
-- Python 3.10
-- pip
-- Access to the trained model file (Google Drive download access if using the default model ID)
+The trained model is not stored in this repository. By default, the application downloads it from Google Drive at runtime.
 
 ## Run locally
 
-1. Clone the repository:
+1. Clone this repository:
 
    ```bash
-   git clone https://github.com/ShashankV2k3/capstone2.git
-   cd capstone2
+   git clone https://github.com/ShashankV2k3/WildTrack-AI.git
+   cd WildTrack-AI
    ```
 
-2. Create and activate a virtual environment:
+2. Create and activate a virtual environment.
 
    **Windows PowerShell**
    ```powershell
-   py -3.10 -m venv .venv
+   py -m venv .venv
    .\.venv\Scripts\Activate.ps1
    ```
 
-   **macOS/Linux**
+   **macOS / Linux**
    ```bash
-   python3.10 -m venv .venv
+   python3 -m venv .venv
    source .venv/bin/activate
    ```
 
-3. Install dependencies and start the app:
+3. Install dependencies:
 
    ```bash
    python -m pip install --upgrade pip
    pip install -r requirements.txt
+   ```
+
+4. Start Streamlit:
+
+   ```bash
    streamlit run app4.py
    ```
 
-4. Open the local URL printed by Streamlit (normally http://localhost:8501).
+5. Open the local URL shown in the terminal (usually http://localhost:8501).
 
-## Model and class-label configuration
+## Model configuration
 
-By default, the app downloads `wildlife_model.h5` using the Google Drive file ID currently configured in `app4.py`. You can override it with environment variables:
+The application reads the model file ID from `WILDTRACK_MODEL_FILE_ID`. It also supports `WILDTRACK_MODEL_PATH` and `WILDTRACK_CLASS_NAMES`.
 
-**Windows PowerShell**
-```powershell
-$env:WILDTRACK_MODEL_FILE_ID = "YOUR_GOOGLE_DRIVE_FILE_ID"
-$env:WILDTRACK_CLASS_NAMES = "class_one,class_two"
-streamlit run app4.py
-```
+Set class names only after confirming the exact class-index order used during training. If class labels are not configured, the app intentionally displays neutral labels such as `Class 1` rather than guessing animal species.
 
-**macOS/Linux**
-```bash
-export WILDTRACK_MODEL_FILE_ID="YOUR_GOOGLE_DRIVE_FILE_ID"
-export WILDTRACK_CLASS_NAMES="class_one,class_two"
-streamlit run app4.py
-```
+**Important model note:** the notebook's recorded training output reports two classes, while older app descriptions referenced three species. Verify the trained model's output and the original training class mapping before assigning species names.
 
-Set `WILDTRACK_CLASS_NAMES` to the exact class names in the same index order used when training the model. For a directory-based Keras generator, inspect `train_generator.class_indices` and preserve its index order. If the variable is not set, the app deliberately displays neutral labels (Class 1, Class 2, etc.) rather than guessing species names.
+## Model limitations and next steps
 
-The notebook's recorded training output reports **2 classes**, while the earlier app code listed 3 species. Confirm the trained model's class-index mapping before assigning species names. Do not infer labels from the model output count alone.
+The recorded notebook run is small and should not be treated as evidence of reliable real-world performance. Before making stronger claims, the model needs:
+
+- A verified class-index mapping.
+- A representative held-out test dataset.
+- Per-class precision, recall, F1-score, and a confusion matrix.
+- Confirmation that training and inference preprocessing match.
+- Reproducible model versioning and automated tests.
 
 ## Docker
 
@@ -95,31 +101,16 @@ Build and run:
 
 ```bash
 docker build -t wildtrack-ai .
-docker run --rm -p 8501:8501 \
-  -e WILDTRACK_CLASS_NAMES="class_one,class_two" \
-  wildtrack-ai
+docker run --rm -p 8501:8501 wildtrack-ai
 ```
 
-Pass `WILDTRACK_MODEL_FILE_ID` as an environment variable if you use a different model file. The container needs outbound access to download the model from Google Drive unless the model is supplied locally.
-
-## Model training notes
-
-The notebook documents a CNN with 128 × 128 RGB input and a softmax classification output. Its recorded training run found 116 training images and 28 validation images across 2 classes. These are historical notebook outputs, not a claim about current model performance or generalization.
-
-Before using this model for real-world decisions, validate it on a separate representative test set, inspect per-class precision/recall and a confusion matrix, and verify that training and inference preprocessing are identical.
-
-## Roadmap
-
-- [ ] Verify and document the authoritative class-index mapping.
-- [ ] Evaluate on a held-out test dataset and report per-class metrics.
-- [ ] Add automated tests for preprocessing and prediction handling.
-- [ ] Consider a modern model format and reproducible model-version management.
-- [ ] Add deployment monitoring and model/data documentation.
+Ensure the container can access the configured model file.
 
 ## Author
 
-Shashank V
+**Shashank V**  
+[GitHub profile](https://github.com/ShashankV2k3) · [LinkedIn](https://www.linkedin.com/in/shashank-v2)
 
 ## License
 
-See the repository license file, if present.
+No license is currently documented in this repository. Add a license file if you intend to grant others explicit reuse permissions.

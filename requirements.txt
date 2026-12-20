@@ -1,12 +1,5 @@
-pip==24.0
-setuptools>=67.0
-wheel
-streamlit
-Pillow
-matplotlib
-seaborn
-boto3
+streamlit>=1.38,<2
 tensorflow==2.17.1
-opencv-python
-numpy
-gdown
+numpy<2
+Pillow>=10
+gdown>=5.2

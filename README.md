@@ -82,13 +82,17 @@ WildTrack-AI/
 │   └── workflows/
 │       └── ci.yml
 ├── docs/
-│   └── assets/
-│       ├── assets/
-│       │   └── wildtrack-banner.svg
-│       └── data-dictionary.md
+│   ├── assets/
+│   │   └── wildtrack-banner.svg
+│   └── data-dictionary.md
+├── tests/
+│   └── test_wildtrack_utils.py
 ├── app4.py
+├── wildtrack_utils.py
 ├── wildlife.ipynb
+├── wildlife_footprints.csv
 ├── requirements.txt
+├── packages.txt
 ├── Dockerfile
 ├── .dockerignore
 ├── .gitignore

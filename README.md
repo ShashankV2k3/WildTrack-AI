@@ -8,7 +8,7 @@
 **An educational computer-vision prototype for classifying wildlife footprint images.**
 
 <p>
-  <img src="https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white" alt="Python 3.10">
+  <img src="https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white" alt="Python 3.10">\n  <img src="https://github.com/ShashankV2k3/WildTrack-AI/actions/workflows/ci.yml/badge.svg?branch=main" alt="GitHub Actions">
   <img src="https://img.shields.io/badge/TensorFlow-Keras-FF6F00?logo=tensorflow&logoColor=white" alt="TensorFlow Keras">
   <img src="https://img.shields.io/badge/Interface-Streamlit-FF4B4B?logo=streamlit&logoColor=white" alt="Streamlit">
   <img src="https://img.shields.io/badge/Database-Not%20required-64748b" alt="No database required">
@@ -152,7 +152,7 @@ Open the local address printed by Streamlit (usually **http://localhost:8501**).
 4. Run the notebook cells in order.
 5. Keep the generated `wildlife_model.keras` and `class_names.json` together.
 
-The notebook reads class names and their order from the dataset generator and configures the output layer accordingly. Do not manually guess or reorder the labels.
+The notebook reads class names and their order from the dataset generator and configures the output layer accordingly. Training and app inference both use nearest-neighbour resizing and RGB pixel scaling. Do not manually guess or reorder the labels.
 
 ## 🐳 Run with Docker
 

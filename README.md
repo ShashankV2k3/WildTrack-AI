@@ -13,7 +13,8 @@
   <img src="https://img.shields.io/badge/TensorFlow-Keras-FF6F00?logo=tensorflow&logoColor=white" alt="TensorFlow Keras">
   <img src="https://img.shields.io/badge/Interface-Streamlit-FF4B4B?logo=streamlit&logoColor=white" alt="Streamlit">
   <img src="https://img.shields.io/badge/Database-Not%20required-64748b" alt="No database required">
-  <img src="https://img.shields.io/badge/Status-Educational%20prototype-2e8b57" alt="Educational prototype">\n  <img src="https://img.shields.io/badge/Tests-pytest-0A9EDC?logo=pytest&logoColor=white" alt="Pytest">
+  <img src="https://img.shields.io/badge/Status-Educational%20prototype-2e8b57" alt="Educational prototype">
+  <img src="https://img.shields.io/badge/Tests-pytest-0A9EDC?logo=pytest&logoColor=white" alt="Pytest">
 </p>
 
 [Overview](#-overview) · [Features](#-features) · [Setup](#-quick-start) · [Training](#-train-the-model) · [Limitations](#-responsible-use)
@@ -66,7 +67,8 @@ flowchart LR
 | Machine learning | TensorFlow / Keras |
 | Image processing | Pillow, NumPy |
 | User interface | Streamlit |
-| Model training | Jupyter Notebook |\n| Testing | pytest |
+| Model training | Jupyter Notebook |
+| Testing | pytest |
 | Containerization | Docker |
 | Automation | GitHub Actions |
 
@@ -81,7 +83,9 @@ WildTrack-AI/
 │       └── ci.yml
 ├── docs/
 │   └── assets/
-│       └── wildtrack-banner.svg
+│       ├── assets/
+│       │   └── wildtrack-banner.svg
+│       └── data-dictionary.md
 ├── app4.py
 ├── wildlife.ipynb
 ├── requirements.txt
@@ -145,7 +149,11 @@ streamlit run app4.py
 
 Open the local address printed by Streamlit (usually **http://localhost:8501**).
 
-## 🗂️ Sample metadata\n\n`wildlife_footprints.csv` contains 100 metadata rows with image paths, species labels, locations, and a `confidence_score` field. The referenced image files are not included. Treat these rows as sample metadata only: the confidence values are not verified model evaluation results and must not be presented as measured model accuracy. See [`docs/data-dictionary.md`](docs/data-dictionary.md) for field definitions and limitations.\n\n## 🧪 Train the model
+## 🗂️ Sample metadata
+
+`wildlife_footprints.csv` contains 100 metadata rows with image paths, species labels, locations, and a `confidence_score` field. The referenced image files are not included. Treat these rows as sample metadata only: the confidence values are not verified model evaluation results and must not be presented as measured model accuracy. See [`docs/data-dictionary.md`](docs/data-dictionary.md) for field definitions and limitations.
+
+## 🧪 Train the model
 
 1. Open `wildlife.ipynb` in Jupyter Notebook or Google Colab.
 2. Arrange the dataset so each class has its own subfolder inside `footprints_dataset/`.
@@ -196,7 +204,9 @@ The notebook reports metrics on its validation split. Validation results are not
 
 No accuracy or real-world classification performance is claimed in this README.
 
-## 🛣️ Roadmap\n\nThe lightweight CI workflow checks Python syntax, notebook JSON validity, and the preprocessing/prediction helper tests. It does not train the neural network or verify predictions against real footprint images.
+## 🛣️ Roadmap
+
+The lightweight CI workflow checks Python syntax, notebook JSON validity, and the preprocessing/prediction helper tests. It does not train the neural network or verify predictions against real footprint images.
 
 - [ ] Run training with the intended dataset and preserve the generated artifacts.
 - [ ] Test end-to-end predictions with the matching model and labels.

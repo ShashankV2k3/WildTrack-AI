@@ -57,3 +57,12 @@ def test_predict_rejects_invalid_probabilities(values):
 
     with pytest.raises(ValueError):
         predict(np.zeros((1, 128, 128, 3)), FakeModel(), ["deer", "fox"])
+
+
+def test_malformed_labels_file_raises_value_error(tmp_path, monkeypatch):
+    labels_file = tmp_path / "class_names.json"
+    labels_file.write_text("{not valid json", encoding="utf-8")
+    monkeypatch.setenv("WILDTRACK_CLASS_NAMES_FILE", str(labels_file))
+    monkeypatch.delenv("WILDTRACK_CLASS_NAMES", raising=False)
+    with pytest.raises(ValueError):
+        get_class_names(2)

@@ -1,125 +1,237 @@
+<div align="center">
+
+<img src="docs/assets/wildtrack-banner.svg" alt="WildTrack AI — Wildlife footprint classification" width="100%">
+
 # WildTrack AI 🐾
 ### Wildlife Footprint Classification
 
-WildTrack AI is an educational computer-vision project that uses a trained TensorFlow/Keras CNN to classify wildlife footprint images through a Streamlit web application.
+**An educational computer-vision prototype for classifying wildlife footprint images.**
 
-> **Important:** This is a prototype, not a wildlife-identification authority. Model predictions and confidence scores are not proof of species identity.
+<p>
+  <img src="https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white" alt="Python 3.10">
+  <img src="https://github.com/ShashankV2k3/WildTrack-AI/actions/workflows/ci.yml/badge.svg?branch=main" alt="GitHub Actions">
+  <img src="https://img.shields.io/badge/TensorFlow-Keras-FF6F00?logo=tensorflow&logoColor=white" alt="TensorFlow Keras">
+  <img src="https://img.shields.io/badge/Interface-Streamlit-FF4B4B?logo=streamlit&logoColor=white" alt="Streamlit">
+  <img src="https://img.shields.io/badge/Database-Not%20required-64748b" alt="No database required">
+  <img src="https://img.shields.io/badge/Status-Educational%20prototype-2e8b57" alt="Educational prototype">
+  <img src="https://img.shields.io/badge/Tests-pytest-0A9EDC?logo=pytest&logoColor=white" alt="Pytest">
+</p>
 
-## Current features
+[Overview](#-overview) · [Features](#-features) · [Setup](#-quick-start) · [Training](#-train-the-model) · [Limitations](#-responsible-use)
 
-- Upload JPG, JPEG, PNG, or WEBP footprint images.
-- Normalize images to RGB, resize to 128 × 128, and scale pixel values to [0, 1].
-- Load the trained Keras model once per Streamlit session using resource caching.
-- Display the predicted class and model confidence.
-- Show session-level prediction analytics.
-- Run locally or in Docker.
+</div>
 
-## Project structure
+---
+
+> [!IMPORTANT]
+> **Prototype disclaimer:** WildTrack AI is an educational project. Predictions and confidence scores are model estimates, not proof of species identity. Do not use this application as the sole basis for wildlife, conservation, or safety decisions.
+
+## 🌿 Overview
+
+WildTrack AI uses a trained **TensorFlow/Keras convolutional neural network (CNN)** to classify uploaded wildlife footprint images. A **Streamlit** interface makes it possible to try the model through a simple web application.
+
+The repository contains the application, model-training notebook, a sample metadata CSV, automated helper tests, and setup files. The image dataset and generated model artifacts are not included, so a trained model cannot be run until those matching files are available.
+
+## ✨ Features
+
+| Feature | Description |
+|---|---|
+| 🖼️ Image upload | Accepts JPG, JPEG, PNG, and WEBP images |
+| 🔄 Image preprocessing | Applies EXIF orientation, converts to RGB, resizes to 128 × 128, and scales pixels to [0, 1] |
+| 🧠 Model inference | Loads a TensorFlow/Keras model and predicts the image class |
+| 📊 Prediction details | Displays the predicted label and model confidence |
+| 📈 Session analytics | Tracks images analyzed and average confidence during the current session |
+| 📦 Flexible execution | Supports local execution and Docker |
+| 🏷️ Label validation | Checks that class labels match the model output instead of guessing species names |
+
+## 🧭 How it works
+
+```mermaid
+flowchart LR
+    A["📷 Upload footprint image"] --> B["Image validation"]
+    B --> C["RGB conversion & resize"]
+    C --> D["TensorFlow / Keras CNN"]
+    D --> E["Class probabilities"]
+    E --> F["Predicted label & confidence"]
+    F --> G["Streamlit results dashboard"]
+    G --> H["Session analytics"]
+```
+
+## 🧰 Tech stack
+
+<div align="center">
+
+| Layer | Technology |
+|---|---|
+| Language | Python |
+| Machine learning | TensorFlow / Keras |
+| Image processing | Pillow, NumPy |
+| User interface | Streamlit |
+| Model training | Jupyter Notebook |
+| Testing | pytest |
+| Containerization | Docker |
+| Automation | GitHub Actions |
+
+</div>
+
+## 📁 Project structure
 
 ```text
-capstone2/
+WildTrack-AI/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── docs/
+│   ├── assets/
+│   │   └── wildtrack-banner.svg
+│   └── data-dictionary.md
+├── tests/
+│   └── test_wildtrack_utils.py
 ├── app4.py
-├── requirements.txt
-├── Dockerfile
-├── runtime.txt
+├── wildtrack_utils.py
 ├── wildlife.ipynb
+├── wildlife_footprints.csv
+├── requirements.txt
+├── packages.txt
+├── Dockerfile
+├── .dockerignore
+├── .gitignore
+├── runtime.txt
 └── README.md
 ```
 
-The trained model is downloaded at runtime from Google Drive by default; it is not committed to this repository.
+**Generated locally (not committed):**
+- `wildlife_model.keras` — trained model
+- `class_names.json` — class labels in the exact output order
+- `footprints_dataset/` — training images arranged into one folder per class
 
-## Requirements
+Keep the model and its `class_names.json` from the **same training run**. The app intentionally stops with a clear message if labels are missing or their count does not match the model.
 
-- Python 3.10
-- pip
-- Access to the trained model file (Google Drive download access if using the default model ID)
+## 🚀 Quick start
 
-## Run locally
+### 1. Clone the repository
 
-1. Clone the repository:
+```bash
+git clone https://github.com/ShashankV2k3/WildTrack-AI.git
+cd WildTrack-AI
+```
 
-   ```bash
-   git clone https://github.com/ShashankV2k3/capstone2.git
-   cd capstone2
-   ```
+### 2. Create a virtual environment
 
-2. Create and activate a virtual environment:
+**Windows PowerShell**
+```powershell
+py -3.10 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
 
-   **Windows PowerShell**
-   ```powershell
-   py -3.10 -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   ```
+**macOS / Linux**
+```bash
+python3.10 -m venv .venv
+source .venv/bin/activate
+```
 
-   **macOS/Linux**
-   ```bash
-   python3.10 -m venv .venv
-   source .venv/bin/activate
-   ```
+### 3. Install dependencies
 
-3. Install dependencies and start the app:
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
 
-   ```bash
-   python -m pip install --upgrade pip
-   pip install -r requirements.txt
-   streamlit run app4.py
-   ```
+### 4. Add the matching model files
 
-4. Open the local URL printed by Streamlit (normally http://localhost:8501).
+Place these files beside `app4.py`:
+- `wildlife_model.keras`
+- `class_names.json`
 
-## Model and class-label configuration
+These files are generated by the training notebook. They are not included in the repository.
 
-By default, the app downloads `wildlife_model.h5` using the Google Drive file ID currently configured in `app4.py`. You can override it with environment variables:
+### 5. Launch the app
+
+```bash
+streamlit run app4.py
+```
+
+Open the local address printed by Streamlit (usually **http://localhost:8501**).
+
+## 🗂️ Sample metadata
+
+`wildlife_footprints.csv` contains 100 metadata rows with image paths, species labels, locations, and a `confidence_score` field. The referenced image files are not included. Treat these rows as sample metadata only: the confidence values are not verified model evaluation results and must not be presented as measured model accuracy. See [`docs/data-dictionary.md`](docs/data-dictionary.md) for field definitions and limitations.
+
+## 🧪 Train the model
+
+1. Open `wildlife.ipynb` in Jupyter Notebook or Google Colab.
+2. Arrange the dataset so each class has its own subfolder inside `footprints_dataset/`.
+3. If the dataset is stored elsewhere, update `DATASET_DIR` in the notebook.
+4. Run the notebook cells in order.
+5. Keep the generated `wildlife_model.keras` and `class_names.json` together.
+
+The notebook reads class names and their order from the dataset generator and configures the output layer accordingly. Training and app inference both use nearest-neighbour resizing and RGB pixel scaling. Do not manually guess or reorder the labels.
+
+## 🐳 Run with Docker
+
+For a local model, put both generated model files in the project directory, then run:
+
+```bash
+docker build -t wildtrack-ai .
+docker run --rm -p 8501:8501 wildtrack-ai
+```
+
+### Optional: load the model from Google Drive
+
+Set the model file ID and provide the matching class-label file or exact label list.
 
 **Windows PowerShell**
 ```powershell
 $env:WILDTRACK_MODEL_FILE_ID = "YOUR_GOOGLE_DRIVE_FILE_ID"
-$env:WILDTRACK_CLASS_NAMES = "class_one,class_two"
+$env:WILDTRACK_CLASS_NAMES_FILE = "C:\path\to\class_names.json"
 streamlit run app4.py
 ```
 
-**macOS/Linux**
+**macOS / Linux**
 ```bash
 export WILDTRACK_MODEL_FILE_ID="YOUR_GOOGLE_DRIVE_FILE_ID"
-export WILDTRACK_CLASS_NAMES="class_one,class_two"
+export WILDTRACK_CLASS_NAMES_FILE="/path/to/class_names.json"
 streamlit run app4.py
 ```
 
-Set `WILDTRACK_CLASS_NAMES` to the exact class names in the same index order used when training the model. For a directory-based Keras generator, inspect `train_generator.class_indices` and preserve its index order. If the variable is not set, the app deliberately displays neutral labels (Class 1, Class 2, etc.) rather than guessing species names.
+You can alternatively set `WILDTRACK_CLASS_NAMES` to the exact comma-separated label order generated during training. Never use example labels as real species labels.
 
-The notebook's recorded training output reports **2 classes**, while the earlier app code listed 3 species. Confirm the trained model's class-index mapping before assigning species names. Do not infer labels from the model output count alone.
+## 📏 Evaluation and responsible use
 
-## Docker
+The notebook reports metrics on its validation split. Validation results are not a substitute for an independent test set. Before making performance claims:
 
-Build and run:
+- Evaluate using a separate, representative held-out test dataset.
+- Review per-class precision, recall, and the confusion matrix.
+- Check class imbalance and possible data leakage.
+- Verify that training and inference preprocessing are consistent.
+- Record dataset provenance and model version.
 
-```bash
-docker build -t wildtrack-ai .
-docker run --rm -p 8501:8501 \
-  -e WILDTRACK_CLASS_NAMES="class_one,class_two" \
-  wildtrack-ai
-```
+No accuracy or real-world classification performance is claimed in this README.
 
-Pass `WILDTRACK_MODEL_FILE_ID` as an environment variable if you use a different model file. The container needs outbound access to download the model from Google Drive unless the model is supplied locally.
+## 🛣️ Roadmap
 
-## Model training notes
+The lightweight CI workflow checks Python syntax, notebook JSON validity, and the preprocessing/prediction helper tests. It does not train the neural network or verify predictions against real footprint images.
 
-The notebook documents a CNN with 128 × 128 RGB input and a softmax classification output. Its recorded training run found 116 training images and 28 validation images across 2 classes. These are historical notebook outputs, not a claim about current model performance or generalization.
+- [ ] Run training with the intended dataset and preserve the generated artifacts.
+- [ ] Test end-to-end predictions with the matching model and labels.
+- [x] Add automated tests for preprocessing and prediction validation.
+- [ ] Evaluate on an independent held-out dataset.
+- [ ] Record dataset provenance and model versions once the source dataset is identified.
+- [ ] Add screenshots or a short demo after a verified app run.
 
-Before using this model for real-world decisions, validate it on a separate representative test set, inspect per-class precision/recall and a confusion matrix, and verify that training and inference preprocessing are identical.
+## 👨‍💻 Author
 
-## Roadmap
+**Shashank V**  
+Electronics and Communication Engineering graduate | Aspiring Full Stack Developer
 
-- [ ] Verify and document the authoritative class-index mapping.
-- [ ] Evaluate on a held-out test dataset and report per-class metrics.
-- [ ] Add automated tests for preprocessing and prediction handling.
-- [ ] Consider a modern model format and reproducible model-version management.
-- [ ] Add deployment monitoring and model/data documentation.
+[GitHub Profile](https://github.com/ShashankV2k3)
 
-## Author
+---
 
-Shashank V
+<div align="center">
 
-## License
+**Built with curiosity and a passion for technology and wildlife conservation.** 🌱
 
-See the repository license file, if present.
+<sub>WildTrack AI · Educational prototype · Verify important identifications with qualified wildlife experts.</sub>
+
+</div>
